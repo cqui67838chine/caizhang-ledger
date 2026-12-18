@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>财帐明细录</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%23f6f5f1' stroke='%23b8b4a8' stroke-width='1.6'/%3E%3Ccircle cx='24' cy='24' r='16.5' fill='none' stroke='%23d2cfc4' stroke-width='1.2'/%3E%3Ctext x='24' y='31' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='600' fill='%2356544d'%3E%C2%A5%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- PWA-START -->
+  <meta name="theme-color" content="#f6f5f1" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="财帐明细录" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <!-- PWA-END -->
+</head>
+<body>
+
+  <!-- ============ 封面 ============ -->
+  <div id="cover" class="cover">
+    <div class="cover-inner">
+      <div class="cover-logo"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="22" fill="#f6f5f1" stroke="#b8b4a8" stroke-width="1.6"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#d2cfc4" stroke-width="1.2"/><text x="24" y="31" text-anchor="middle" font-family="Georgia, 'Songti SC', serif" font-size="20" font-weight="600" fill="#56544d">¥</text></svg></div>
+      <div class="cover-mark">财 · 帐 · 明 · 细 · 录</div>
+      <h1 class="cover-title">财帐明细录</h1>
+      <div class="cover-rule"><span></span></div>
+      <p class="cover-sub">物品 · 资产 · 资金 · 流水，一处厘清</p>
+      <button class="cover-btn" id="btnEnter">进入</button>
+      <p class="cover-foot">数据保存在本地浏览器，可随时导出 Excel / 备份</p>
+    </div>
+  </div>
+
+  <!-- ============ 应用主体 ============ -->
+  <div id="app" class="app hidden">
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo"><svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><circle cx="24" cy="24" r="22" fill="#f6f5f1" stroke="#b8b4a8" stroke-width="1.6"/><circle cx="24" cy="24" r="16.5" fill="none" stroke="#d2cfc4" stroke-width="1.2"/><text x="24" y="31" text-anchor="middle" font-family="Georgia, 'Songti SC', serif" font-size="20" font-weight="600" fill="#56544d">¥</text></svg></div>
+        <div class="brand-text">
+          <div class="brand-name">财帐明细录</div>
+          <div class="brand-en">LEDGER</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-page="inventory">
+          <span class="nav-ico">▤</span><span>清单</span>
+        </button>
+        <button class="nav-item" data-page="funds">
+          <span class="nav-ico">¥</span><span>资金</span>
+        </button>
+        <button class="nav-item" data-page="cashflow">
+          <span class="nav-ico">⇅</span><span>流水</span>
+        </button>
+        <button class="nav-item" data-page="stats">
+          <span class="nav-ico">◫</span><span>统计</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <span class="nav-ico">⚙</span><span>设置</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- 主区 -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-titles">
+          <h1 class="page-title" id="pageTitle">清单</h1>
+          <p class="page-sub" id="pageSub"></p>
+        </div>
+        <div class="top-assets" id="topAssets"></div>
+      </header>
+      <section class="content" id="content"></section>
+    </main>
+  </div>
+
+  <!-- 模态框 / 提示 -->
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- 隐藏的文件选择器 -->
+  <input type="file" id="fileExcel" accept=".xlsx,.xls,.csv" hidden />
+  <input type="file" id="fileJson" accept=".json,application/json" hidden />
+
+  <script src="xlsx.full.min.js"></script>
+  <script>
+    /* 启动加载器：若已下载更新（存于 localStorage），优先运行更新后的代码与样式 */
+    (function () {
+      function injectStyle(css) { var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }
+      function injectScript(code) { var s = document.createElement('script'); s.textContent = code; document.body.appendChild(s); }
+      var upd = null;
+      try { upd = JSON.parse(localStorage.getItem('caizhang_update') || 'null'); } catch (e) { upd = null; }
+      if (upd && upd.style) injectStyle(upd.style);
+      if (upd && upd.app) injectScript(upd.app);
+      else { var s = document.createElement('script'); s.src = 'app.js'; document.body.appendChild(s); }
+    })();
+  </script>
+
+  <!-- PWA-START -->
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
+  <!-- PWA-END -->
+</body>
+</html>
