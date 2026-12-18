@@ -107,7 +107,7 @@ function hexToRgba(hex, a) {
 const green = '#3e7a58', red = '#b4553f', gold = '#a67c4e';
 const KEY = 'caizhang_ledger_v1';
 const UPDATE_KEY = 'caizhang_update';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const PAGES = {
   inventory: { title: 'pageInventory', sub: 'subInventory' },
   funds: { title: 'pageFunds', sub: 'subFunds' },
@@ -134,6 +134,8 @@ const I18N = {
     authEmptyUser: '请填写用户名', authPwdShort: '密码至少 4 位', authPwdMismatch: '两次密码不一致',
     authWrong: '用户名或密码错误', authWelcome: '欢迎使用', authWelcomeBack: '欢迎回来',
     authLogoutDone: '已退出登录', authOldPwd: '原密码', authPwdChanged: '密码已修改',
+    authHasAccount: '已有账户？去登录', authNoAccount: '没有账户？去注册',
+    authRestore: '从备份恢复（换设备时用）',
     setAccount: '账户', setNoAccount: '尚未创建账户', setNoAccountHint: '进入应用时会提示创建',
     setRemember: '记住登录', setRememberHint: '开启后下次打开自动登录',
     setChangePwd: '修改密码', setChangePwdHint: '验证原密码后设置新密码', setChangePwdBtn: '修改',
@@ -173,6 +175,8 @@ const I18N = {
     authPwdMismatch: 'Passwords do not match', authWrong: 'Incorrect username or password',
     authWelcome: 'Welcome', authWelcomeBack: 'Welcome back', authLogoutDone: 'Signed out',
     authOldPwd: 'Current password', authPwdChanged: 'Password changed',
+    authHasAccount: 'Have an account? Sign in', authNoAccount: 'No account? Create one',
+    authRestore: 'Restore from backup (when switching devices)',
     setAccount: 'Account', setNoAccount: 'No account yet', setNoAccountHint: 'You will be prompted to create one on entry',
     setRemember: 'Remember sign-in', setRememberHint: 'Auto sign-in next time you open',
     setChangePwd: 'Change password', setChangePwdHint: 'Verify current password to set a new one', setChangePwdBtn: 'Change',
@@ -1276,6 +1280,7 @@ function exportJson() {
   URL.revokeObjectURL(a.href);
   toast('已导出备份');
 }
+var importingFromAuth = false;
 function handleJsonFile(file) {
   const reader = new FileReader();
   reader.onload = function (e) {
@@ -1286,7 +1291,15 @@ function handleJsonFile(file) {
       state.funds = Object.assign({}, d.funds, s.funds || {});
       migrateFunds(state.funds);
       save(); render(); renderTopAssets(); toast('备份已导入');
-    } catch (err) { toast('备份文件格式错误'); }
+      if (importingFromAuth) {
+        importingFromAuth = false;
+        closeModal();
+        if (state.account && state.account.username) showApp();
+      }
+    } catch (err) {
+      importingFromAuth = false;
+      toast('备份文件格式错误');
+    }
   };
   reader.readAsText(file);
 }
@@ -1349,6 +1362,8 @@ function openAuthModal(mode) {
         '<div style="margin-top:10px;font-size:12px;color:var(--ink-3)">' + t('authHint') + '</div>' +
       '</div>' +
       '<div class="modal-foot"><button type="submit" class="btn gold">' + t(isLogin ? 'authLoginBtn' : 'authRegisterBtn') + '</button></div>' +
+      '<div class="auth-switch"><a href="#" data-act="auth-switch" data-to="' + (isLogin ? 'register' : 'login') + '">' + t(isLogin ? 'authNoAccount' : 'authHasAccount') + '</a></div>' +
+      '<div class="auth-switch"><a href="#" data-act="auth-import">' + t('authRestore') + '</a></div>' +
     '</form>';
   openModal(html);
 }
@@ -1564,6 +1579,8 @@ document.addEventListener('click', function (e) {
     case 'restore-default': restoreDefaultUpdate(); break;
     case 'logout': doLogout(); break;
     case 'change-pwd': openChangePwdModal(); break;
+    case 'auth-switch': openAuthModal(b.dataset.to); break;
+    case 'auth-import': importingFromAuth = true; $('fileJson').click(); break;
   }
 });
 

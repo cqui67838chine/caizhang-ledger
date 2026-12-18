@@ -383,3 +383,6 @@ tr.row-transferred .name { text-decoration: line-through; }
 }
 .auth-logo { display: flex; justify-content: center; margin: 4px 0 16px; }
 .auth-logo svg { width: 60px; height: 60px; filter: drop-shadow(0 4px 14px rgba(29,26,20,.16)); }
+.auth-switch { text-align: center; padding: 0 0 6px; }
+.auth-switch a { color: var(--ink-3); font-size: 12px; text-decoration: none; }
+.auth-switch a:hover { color: var(--gold); text-decoration: underline; }

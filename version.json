@@ -1,0 +1,5 @@
+{
+  "version": "1.2.0",
+  "notes": "新增登录/注册切换与备份恢复，修复离线缓存",
+  "files": { "app": "app.js", "style": "style.css" }
+}
